@@ -46,6 +46,13 @@ ol.steps{margin:8px 0;padding-left:20px}ol.steps li{margin:4px 0}
 #log{background:var(--card);padding:12px;font:13px/1.5 ui-monospace,monospace;max-height:260px;overflow:auto;white-space:pre-wrap}
 .err{color:var(--red)}.good{color:var(--ok)}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
+.mode{background:var(--card);padding:16px}.mode p{margin:0 0 12px}
+ol.big li{margin:12px 0}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+.kv span{color:var(--mute)}.kv button{min-height:36px;padding:4px 12px;font-size:14px}
+@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr) auto}.kv span{grid-column:1/-1}}
+.note{border-left:6px solid var(--red);background:var(--card);padding:12px 14px;margin-top:12px}
+.note:empty{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -59,22 +66,30 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 <section>
   <div class="n">1</div>
   <div>
-    <h2>Connect your Spotify app</h2>
-    <details id="setup">
-      <summary>One-time setup (about 3 minutes)</summary>
-      <ol class="steps">
-        <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and create an app (tick "Web API").</li>
-        <li>Add this exact Redirect URI: <code id="redir"></code></li>
-        <li>Under <b>User Management</b>, add the email of <b>both</b> Spotify accounts (source and destination).</li>
-        <li>Copy the app's <b>Client ID</b> and paste it below.</li>
-      </ol>
-      <p class="muted">Spotify's Personal tier needs the app owner to have Premium.</p>
-    </details>
-    <div class="row" style="margin-top:10px">
-      <input type="text" id="cid" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false">
-      <button id="saveCid">Save</button>
+    <h2>Choose how to connect</h2>
+    <div class="mode" id="modeShared">
+      <p><b>Invited?</b> If the site owner added your Spotify emails, you're ready — skip to step 2.</p>
+      <button class="alt" id="toOwn">Use my own Spotify app instead</button>
     </div>
-    <p class="muted" id="cidMsg"></p>
+    <div class="mode" id="modeOwn" hidden>
+      <p><b>Using your own Spotify app.</b> Takes about 5 minutes, once. You need Spotify Premium on the account you set it up with.</p>
+      <ol class="steps big">
+        <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, log in, accept the terms and verify your email if asked.</li>
+        <li>Tap <b>Create app</b> and fill in:
+          <div class="kv"><span>App name</span><code>My Playlist Mover</code><button class="cp" data-cp="My Playlist Mover">Copy</button></div>
+          <div class="kv"><span>Description</span><code>Copy my playlists between my accounts</code><button class="cp" data-cp="Copy my playlists between my accounts">Copy</button></div>
+          <div class="kv"><span>Redirect URI</span><code id="redir"></code><button class="cp" id="cpRedir">Copy</button></div>
+          Tap <b>Add</b> next to the Redirect URI, tick the terms box, then <b>Save</b>.<br><span class="muted">The name can't start with "Spot".</span></li>
+        <li>Open <b>User Management</b> and add <b>both</b> accounts you'll use (name + the email each Spotify account logs in with).</li>
+        <li>Go back to <b>Basic Information</b>, copy the <b>Client ID</b> and paste it here:</li>
+      </ol>
+      <div class="row">
+        <input type="text" id="cid" placeholder="Paste your Client ID" autocomplete="off" spellcheck="false">
+        <button id="saveCid">Save</button>
+      </div>
+      <p class="muted" id="cidMsg"></p>
+      <button class="alt" id="toShared">Go back to the shared app</button>
+    </div>
   </div>
 </section>
 
@@ -84,6 +99,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
     <h2>Sign in to both accounts</h2>
     <div class="accts" id="accts"></div>
     <p class="muted">Signing into the second account? On Spotify's screen choose <b>"Not you?"</b> to switch user.</p>
+    <div class="note" id="authNote"></div>
   </div>
 </section>
 
@@ -133,11 +149,33 @@ const accounts={src:null,dst:null};
 let playlists=[], stop=false, running=false;
 
 $('redir').textContent=REDIRECT;
+// Shared app (owner's) is the default; "own" holds a visitor's own Client ID.
 const DEFAULT_CID='de822e72b0e84799a342e22c14f6be7c';
-if(!ls.get('cid')) ls.set('cid',DEFAULT_CID);
-$('cid').value=ls.get('cid')||'';
-if(!ls.get('cid')) $('setup').open=true;
-if(location.protocol==='file:') $('cidMsg').innerHTML='<span class="err">Open this page from a web address (see the hosting notes), not as a file — Spotify can\'t redirect back to a file.</span>';
+{const old=ls.get('cid');if(old&&old!==DEFAULT_CID&&!ls.get('own'))ls.set('own',old);ls.del('cid')}
+const CID=()=>ls.get('own')||DEFAULT_CID;
+function showMode(){const own=!!ls.get('own')||showOwn;$('modeShared').hidden=own;$('modeOwn').hidden=!own;$('cid').value=ls.get('own')||''}
+let showOwn=false;
+function signOutAll(){['src','dst'].forEach(s=>{ls.del('tok_'+s);accounts[s]=null});playlists=[];renderList();renderAccts()}
+$('toOwn').addEventListener('click',()=>{showOwn=true;showMode();$('cid').focus()});
+$('toShared').addEventListener('click',()=>{const had=!!ls.get('own');showOwn=false;ls.del('own');$('cidMsg').textContent='';showMode();if(had)signOutAll()});
+$('cpRedir').dataset.cp=REDIRECT;
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;
+  try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch{b.textContent='Select & copy'}
+  setTimeout(()=>b.textContent='Copy',1500)});
+if(location.protocol==='file:') $('cidMsg').innerHTML='<span class="err">Open this page from a web address, not as a file — Spotify can\'t redirect back to a file.</span>';
+
+// Plain-English help when Spotify refuses an account
+function explain(msg){
+  const m=String(msg);
+  if(/403|not be registered|not registered|forbidden/i.test(m))
+    return ls.get('own')
+      ? 'Spotify refused this account. Check that its email is added under User Management in your Spotify app, and that the account that made the app has Premium.'
+      : 'This account isn\'t allowed on the shared app yet. Ask the site owner to add its email — or tap "Use my own Spotify app instead" in step 1.';
+  if(/invalid_client|invalid client/i.test(m)) return 'Spotify doesn\'t recognise that Client ID. Copy it again from your app\'s Basic Information page.';
+  if(/redirect/i.test(m)) return 'The Redirect URI in your Spotify app doesn\'t match. Copy it again from step 1 — it must match exactly, including the / at the end.';
+  return '';
+}
+function note(msg){$('authNote').textContent=explain(msg)}
 
 function log(msg,cls){const l=$('log');if(l.textContent==='Waiting…')l.textContent='';const s=document.createElement('div');if(cls)s.className=cls;s.textContent=msg;l.appendChild(s);l.scrollTop=l.scrollHeight}
 
@@ -145,7 +183,7 @@ function log(msg,cls){const l=$('log');if(l.textContent==='Waiting…')l.textCon
 const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function rand(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a)}
 async function login(slot){
-  const cid=ls.get('cid'); if(!cid){$('cidMsg').textContent='Save your Client ID first.';return}
+  const cid=CID();
   const verifier=rand(64), state=slot+'.'+rand(16);
   const challenge=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
   ls.set('pkce',{verifier,state});
@@ -162,15 +200,15 @@ async function handleRedirect(){
   const q=new URLSearchParams(location.search); if(!q.has('code')&&!q.has('error')) return;
   history.replaceState(null,'',REDIRECT);
   const pk=ls.get('pkce'); ls.del('pkce');
-  if(q.get('error')){log('Spotify sign-in cancelled: '+q.get('error'),'err');return}
+  if(q.get('error')){log('Spotify sign-in cancelled: '+q.get('error'),'err');note(q.get('error'));return}
   if(!pk||pk.state!==q.get('state')){log('Sign-in state mismatch — please try again.','err');return}
   const slot=pk.state.split('.')[0];
-  try{const j=await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,client_id:ls.get('cid'),code_verifier:pk.verifier});saveTok(slot,j)}
-  catch(e){log('Sign-in failed: '+e.message,'err')}
+  try{const j=await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,client_id:CID(),code_verifier:pk.verifier});saveTok(slot,j)}
+  catch(e){log('Sign-in failed: '+e.message,'err');note(e.message)}
 }
 async function token(slot){
   let t=ls.get('tok_'+slot); if(!t) throw new Error('Not signed in ('+slot+')');
-  if(Date.now()>t.exp){const j=await tokenReq({grant_type:'refresh_token',refresh_token:t.refresh,client_id:ls.get('cid')});t=saveTok(slot,j,t)}
+  if(Date.now()>t.exp){const j=await tokenReq({grant_type:'refresh_token',refresh_token:t.refresh,client_id:CID()});t=saveTok(slot,j,t)}
   return t.access;
 }
 
@@ -193,7 +231,7 @@ async function pages(slot,path){const out=[];let next=path;while(next){const j=a
 // ---------- accounts UI ----------
 async function loadMe(slot){
   if(!ls.get('tok_'+slot)) return accounts[slot]=null;
-  try{accounts[slot]=await api(slot,'/me')}catch(e){accounts[slot]=null;ls.del('tok_'+slot);log(`${slot==='src'?'Source':'Destination'} sign-in expired: ${e.message}`,'err')}
+  try{accounts[slot]=await api(slot,'/me')}catch(e){accounts[slot]=null;ls.del('tok_'+slot);log(`${slot==='src'?'Source':'Destination'} sign-in didn't work: ${e.message}`,'err');note(e.message)}
 }
 function renderAccts(){
   $('accts').innerHTML=['src','dst'].map(s=>{const a=accounts[s];const lab=s==='src'?'From (source)':'To (destination)';
@@ -206,7 +244,10 @@ function renderAccts(){
 $('accts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.in) login(b.dataset.in);
   if(b.dataset.out){ls.del('tok_'+b.dataset.out);accounts[b.dataset.out]=null;if(b.dataset.out==='src'){playlists=[];renderList()}renderAccts()}});
-$('saveCid').addEventListener('click',()=>{const v=$('cid').value.trim();if(!/^[0-9a-f]{32}$/i.test(v)){$('cidMsg').textContent='That doesn\'t look like a Client ID (32 letters and numbers).';return}ls.set('cid',v);$('cidMsg').textContent='Saved.';$('setup').open=false});
+$('saveCid').addEventListener('click',()=>{const v=$('cid').value.trim();
+  if(!/^[0-9a-f]{32}$/i.test(v)){$('cidMsg').textContent='That doesn\'t look like a Client ID (32 letters and numbers).';return}
+  const changed=ls.get('own')!==v; ls.set('own',v); $('cidMsg').textContent='Saved — now sign in below (step 2).';
+  if(changed) signOutAll();});
 
 // ---------- playlist list ----------
 async function loadPlaylists(){
@@ -281,7 +322,7 @@ $('goBtn').addEventListener('click',async()=>{
 $('stopBtn').addEventListener('click',()=>{stop=true;$('stopBtn').disabled=true;log('Stopping after current step…')});
 
 // ---------- boot ----------
-(async()=>{await handleRedirect();await Promise.all([loadMe('src'),loadMe('dst')]);renderAccts();if(accounts.src)loadPlaylists()})();
+(async()=>{showMode();await handleRedirect();await Promise.all([loadMe('src'),loadMe('dst')]);renderAccts();if(accounts.src)loadPlaylists()})();
 }
 </script>
 </body>
