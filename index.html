@@ -127,6 +127,11 @@ ol.big li{margin:12px 0}
   <div>
     <h2>Transfer</h2>
     <div class="row"><button id="goBtn" disabled>Start transfer</button><button class="alt" id="stopBtn" disabled>Stop</button></div>
+    <div class="row" style="margin-top:10px"><button class="alt" id="fixBtn" disabled>Fix Liked Songs order</button><span class="muted">Already copied but shuffled? This puts them in the right order.</span></div>
+    <div class="note" id="fixAsk" hidden>
+      <p style="margin:0 0 10px">This removes the copied Liked Songs from the <b>destination</b> account only, then saves them again oldest-first so the order matches. Your source account isn't touched. It can take up to <b id="fixMins">a few</b> minutes — keep the page open and your screen on.</p>
+      <div class="row"><button id="fixYes">Yes, fix the order</button><button class="alt" id="fixNo">Cancel</button></div>
+    </div>
     <div class="bar"><i id="prog"></i></div>
     <div id="log">Waiting…</div>
   </div>
@@ -272,7 +277,8 @@ $('loadBtn').addEventListener('click',loadPlaylists);
 $('allBtn').addEventListener('click',()=>{playlists.forEach(p=>p.sel=true);renderList()});
 $('noneBtn').addEventListener('click',()=>{playlists.forEach(p=>p.sel=false);renderList()});
 function updateGo(){const n=playlists.filter(p=>p.sel).length;$('selCount').textContent=n?n+' selected':'';
-  $('goBtn').disabled=running||!n||!accounts.src||!accounts.dst||accounts.src.id===accounts.dst.id}
+  const both=accounts.src&&accounts.dst&&accounts.src.id!==accounts.dst.id;
+  $('goBtn').disabled=running||!n||!both; $('fixBtn').disabled=running||!both}
 
 // ---------- transfer ----------
 const chunk=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
@@ -291,18 +297,63 @@ async function copyPlaylist(p,existing){
   existing.add(name);
   log(`✓ "${name}" — ${uris.length} items copied${dropped?`, ${dropped} skipped (local files or unavailable)`:''}`,'good');
 }
+// Liked Songs: Spotify stores "date added" to the second and shuffles ties,
+// so songs must either keep their original dates or be saved one per second.
+const GAP=window.__sfGap??1100;
+const trackId=u=>u&&u.startsWith('spotify:track:')?u.slice(14):null;
+const mins=n=>Math.max(1,Math.round(n*(GAP+300)/60000));
+async function readLiked(){
+  const rows=await pages('src','/me/tracks?limit=50');
+  const all=rows.map(r=>({uri:(r.item||r.track)?.uri,added:r.added_at}));
+  const items=all.filter(x=>usable(x.uri)).reverse(); // oldest first
+  return {items,dropped:all.length-items.length};
+}
+async function saveWithDates(items){
+  // Older endpoint that accepts the original "date added". Probe with one song and check it stuck.
+  if(!items.length||!items.every(x=>trackId(x.uri)&&x.added)) return false;
+  const first=items[0];
+  try{await api('dst','/me/tracks',{method:'PUT',body:JSON.stringify({timestamped_ids:[{id:trackId(first.uri),added_at:first.added}]})})}catch{return false}
+  try{
+    const got=(await pages('dst','/me/tracks?limit=50')).find(r=>(r.item||r.track)?.uri===first.uri);
+    if(!got||new Date(got.added_at).getTime()!==new Date(first.added).getTime()) return false;
+  }catch{return false}
+  log('   Spotify accepted the original dates — copying fast, order will match exactly.');
+  let done=1;
+  for(const c of chunk(items.slice(1),50)){
+    if(stop)throw new Error('Stopped');
+    await api('dst','/me/tracks',{method:'PUT',body:JSON.stringify({timestamped_ids:c.map(x=>({id:trackId(x.uri),added_at:x.added}))})});
+    done+=c.length; if(done%500<50) log(`   …${done}/${items.length}`);
+  }
+  return true;
+}
+async function saveOnePerSecond(items){
+  log(`   Saving one song per second so the order matches — about ${mins(items.length)} min. Keep this page open and your screen on.`);
+  for(const [i,x] of items.entries()){
+    if(stop)throw new Error('Stopped');
+    await api('dst','/me/library?uris='+encodeURIComponent(x.uri),{method:'PUT'});
+    if((i+1)%100===0) log(`   …${i+1}/${items.length} (about ${mins(items.length-i-1)} min left)`);
+    $('prog').style.width=((i+1)/items.length*100)+'%';
+    await sleep(GAP); // a full gap after Spotify confirms, so no two songs share a second
+  }
+}
+async function saveLikedInOrder(items){
+  if(!(await saveWithDates(items))) await saveOnePerSecond(items);
+}
 async function copyLiked(){
   log('→ Reading Liked Songs…');
-  const rows=await pages('src','/me/tracks?limit=50');
-  const all=rows.map(r=>(r.item||r.track)?.uri), uris=all.filter(usable).reverse(); // oldest first keeps order
-  const dropped=all.length-uris.length;
-  let done=0;
-  for(const c of chunk(uris,40)){
-    if(stop)throw new Error('Stopped');
-    await api('dst','/me/library?uris='+encodeURIComponent(c.join(',')),{method:'PUT'});
-    done+=c.length; if(done%400===0) log(`   …${done}/${uris.length} liked`);
-  }
-  log(`✓ Liked Songs — ${uris.length} songs saved to destination${dropped?`, ${dropped} skipped (local files or unavailable)`:''}`,'good');
+  const {items,dropped}=await readLiked();
+  await saveLikedInOrder(items);
+  log(`✓ Liked Songs — ${items.length} songs saved in order${dropped?`, ${dropped} skipped (local files or unavailable)`:''}`,'good');
+}
+async function fixLikedOrder(){
+  log('→ Reading Liked Songs from the source account…');
+  const {items}=await readLiked();
+  const want=new Set(items.map(x=>x.uri));
+  const have=(await pages('dst','/me/tracks?limit=50')).map(r=>(r.item||r.track)?.uri).filter(u=>want.has(u));
+  log(`   Removing ${have.length} out-of-order copies from the destination (the source account isn't touched)…`);
+  for(const c of chunk(have,40)){ if(stop)throw new Error('Stopped'); await api('dst','/me/library?uris='+encodeURIComponent(c.join(',')),{method:'DELETE'}) }
+  await saveLikedInOrder(items);
+  log(`✓ Liked Songs re-saved in order — ${items.length} songs`,'good');
 }
 $('goBtn').addEventListener('click',async()=>{
   const todo=playlists.filter(p=>p.sel); running=true;stop=false;updateGo();$('stopBtn').disabled=false;$('loadBtn').disabled=true;
@@ -318,6 +369,14 @@ $('goBtn').addEventListener('click',async()=>{
     }
   }catch(e){log('Transfer failed: '+e.message,'err')}
   log(`Done: ${ok} succeeded, ${fail} failed.`,fail?'err':'good');
+  running=false;$('stopBtn').disabled=true;$('loadBtn').disabled=false;updateGo();
+});
+$('fixBtn').addEventListener('click',()=>{const liked=playlists.find(p=>p.liked);$('fixMins').textContent=liked?mins(liked.count):'a few';$('fixAsk').hidden=false});
+$('fixNo').addEventListener('click',()=>{$('fixAsk').hidden=true});
+$('fixYes').addEventListener('click',async()=>{
+  $('fixAsk').hidden=true; running=true;stop=false;updateGo();$('stopBtn').disabled=false;$('loadBtn').disabled=true;
+  $('log').textContent='';
+  try{await fixLikedOrder();log('Done.','good')}catch(e){log('✗ Fixing the order failed: '+e.message,'err')}
   running=false;$('stopBtn').disabled=true;$('loadBtn').disabled=false;updateGo();
 });
 $('stopBtn').addEventListener('click',()=>{stop=true;$('stopBtn').disabled=true;log('Stopping after current step…')});
