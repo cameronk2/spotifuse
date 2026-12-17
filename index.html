@@ -133,6 +133,8 @@ const accounts={src:null,dst:null};
 let playlists=[], stop=false, running=false;
 
 $('redir').textContent=REDIRECT;
+const DEFAULT_CID='de822e72b0e84799a342e22c14f6be7c';
+if(!ls.get('cid')) ls.set('cid',DEFAULT_CID);
 $('cid').value=ls.get('cid')||'';
 if(!ls.get('cid')) $('setup').open=true;
 if(location.protocol==='file:') $('cidMsg').innerHTML='<span class="err">Open this page from a web address (see the hosting notes), not as a file — Spotify can\'t redirect back to a file.</span>';
