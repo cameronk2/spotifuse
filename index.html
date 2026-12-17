@@ -294,14 +294,15 @@ async function copyPlaylist(p,existing){
 async function copyLiked(){
   log('→ Reading Liked Songs…');
   const rows=await pages('src','/me/tracks?limit=50');
-  const uris=rows.map(r=>(r.item||r.track)?.uri).filter(usable).reverse(); // oldest first keeps order
+  const all=rows.map(r=>(r.item||r.track)?.uri), uris=all.filter(usable).reverse(); // oldest first keeps order
+  const dropped=all.length-uris.length;
   let done=0;
   for(const c of chunk(uris,40)){
     if(stop)throw new Error('Stopped');
     await api('dst','/me/library?uris='+encodeURIComponent(c.join(',')),{method:'PUT'});
     done+=c.length; if(done%400===0) log(`   …${done}/${uris.length} liked`);
   }
-  log(`✓ Liked Songs — ${uris.length} songs saved to destination`,'good');
+  log(`✓ Liked Songs — ${uris.length} songs saved to destination${dropped?`, ${dropped} skipped (local files or unavailable)`:''}`,'good');
 }
 $('goBtn').addEventListener('click',async()=>{
   const todo=playlists.filter(p=>p.sel); running=true;stop=false;updateGo();$('stopBtn').disabled=false;$('loadBtn').disabled=true;
