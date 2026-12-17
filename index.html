@@ -4,53 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spotifuse</title>
+<meta name="description" content="Copy your Spotify Liked Songs, playlists, albums, artists and podcasts from one account to another, in order, for free.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#ddd,#2a2a2a);--red:#e4002b;--ok:light-dark(#0a7a3d,#3ccf7a);--card:light-dark(#f6f6f6,#171717)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5f5f5f,#a0a0a0);--line:light-dark(#ddd,#2a2a2a);--red:#e4002b;--ok:light-dark(#0a7a3d,#3ccf7a);--warn:light-dark(#a35a00,#f0a640);--card:light-dark(#f4f4f4,#171717)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
 h1{font-size:clamp(40px,8vw,72px);letter-spacing:-.02em}
-h2{font-size:22px;margin-bottom:12px}
+h2{font-size:22px;margin-bottom:12px}h3{font-size:16px;margin:14px 0 6px}
 main{max-width:1100px;margin:0 auto;padding:0 20px 60px}
-header{border-top:10px solid var(--red);padding:28px 0 20px;margin-bottom:24px;border-bottom:2px solid var(--ink)}
-header p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+header{border-top:10px solid var(--red);padding:28px 0 20px;margin-bottom:8px;border-bottom:2px solid var(--ink)}
+header p{margin:8px 0 0;color:var(--mute);max-width:62ch}
 section{border-top:2px solid var(--ink);padding:20px 0 28px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px}
-.n{font-family:Archivo;font-stretch:112%;font-weight:800;font-size:44px;line-height:1;color:var(--red)}
-@media(max-width:600px){section{grid-template-columns:minmax(0,1fr)}.n{font-size:32px}}
-input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;max-width:520px;border-radius:0}
+.n{font-stretch:112%;font-weight:800;font-size:44px;line-height:1;color:var(--red)}
+@media(max-width:600px){section{grid-template-columns:minmax(0,1fr);gap:8px}.n{font-size:32px}}
+input[type=text],input[type=search],select{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;max-width:520px;border-radius:0}
+select{width:auto}
 button{font:600 16px Archivo,sans-serif;min-height:44px;padding:8px 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;border-radius:0}
 button.alt{background:transparent;color:var(--ink)}
+button.big{font-size:18px;padding:12px 26px;background:var(--red);border-color:var(--red);color:#fff}
 button:disabled{opacity:.4;cursor:not-allowed}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 code{background:var(--card);padding:2px 6px;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .muted{color:var(--mute);font-size:14px}
-.accts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.acct{background:var(--card);padding:16px;border-left:6px solid var(--line)}
-.acct.on{border-left-color:var(--ok)}
-.acct b{display:block;font-size:13px;color:var(--mute);font-weight:600}
-.acct .who{font-size:20px;font-weight:600;margin:4px 0 12px}
-ol.steps{margin:8px 0;padding-left:20px}ol.steps li{margin:4px 0}
-.list{border:2px solid var(--ink);max-height:420px;overflow:auto}
-.pl{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
-.pl:last-child{border-bottom:0}
-.pl input{width:20px;height:20px;accent-color:var(--red);flex:none}
-.pl .t{flex:1}.pl .c{color:var(--mute);font-size:14px;white-space:nowrap}
-.pl small{display:block;color:var(--mute);font-size:13px}
-.opts{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0}
-.opts label{display:flex;gap:8px;align-items:center}
-.opts input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
-.bar{height:10px;background:var(--line);margin:12px 0}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .2s}
-#log{background:var(--card);padding:12px;font:13px/1.5 ui-monospace,monospace;max-height:260px;overflow:auto;white-space:pre-wrap}
-.err{color:var(--red)}.good{color:var(--ok)}
-details summary{cursor:pointer;font-weight:600;min-height:32px}
-.mode{background:var(--card);padding:16px}.mode p{margin:0 0 12px}
-ol.big li{margin:12px 0}
-.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0;font-size:15px}
-.kv span{color:var(--mute)}.kv button{min-height:36px;padding:4px 12px;font-size:14px}
-@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr) auto}.kv span{grid-column:1/-1}}
+.err{color:var(--red)}.good{color:var(--ok)}.warn{color:var(--warn)}
+.box{background:var(--card);padding:16px}.box p{margin:0 0 12px}
 .note{border-left:6px solid var(--red);background:var(--card);padding:12px 14px;margin-top:12px}
 .note:empty{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -60,27 +41,36 @@ ol.big li{margin:12px 0}
 <main>
 <header>
   <h1>Spotifuse</h1>
-  <p>Copy playlists and Liked Songs from one Spotify account to another. Everything runs in your browser; your sign-ins go straight to Spotify and nothing is sent anywhere else.</p>
+  <p>Move your Spotify music from one account to another — Liked Songs, playlists, albums, artists and podcasts — in the same order. Free, no limits. Everything runs in your browser; your sign-ins go straight to Spotify.</p>
 </header>
+
+<style>#resume{margin:18px 0 0;border-left-color:var(--warn)}#resume p{margin:0 0 10px}</style>
+<div class="note" id="resume" hidden></div>
 
 <section>
   <div class="n">1</div>
   <div>
+    <style>
+    ol.big{padding-left:20px}ol.big li{margin:12px 0}
+    .kv{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+    .kv span{color:var(--mute)}.kv button{min-height:36px;padding:4px 12px;font-size:14px}
+    @media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr) auto}.kv span{grid-column:1/-1}}
+    </style>
     <h2>Choose how to connect</h2>
-    <div class="mode" id="modeShared">
-      <p><b>Invited?</b> If the site owner added your Spotify emails, you're ready — skip to step 2.</p>
-      <button class="alt" id="toOwn">Use my own Spotify app instead</button>
+    <div class="box" id="modeShared">
+      <p><b>Were you invited?</b> If the site owner added your Spotify emails, you're ready — go to step 2.</p>
+      <button class="alt" id="toOwn">I wasn't invited — set up my own</button>
     </div>
-    <div class="mode" id="modeOwn" hidden>
-      <p><b>Using your own Spotify app.</b> Takes about 5 minutes, once. You need Spotify Premium on the account you set it up with.</p>
-      <ol class="steps big">
+    <div class="box" id="modeOwn" hidden>
+      <p><b>Setting up your own connection.</b> About 5 minutes, only once. The Spotify account you set it up with needs Premium.</p>
+      <ol class="big">
         <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, log in, accept the terms and verify your email if asked.</li>
         <li>Tap <b>Create app</b> and fill in:
-          <div class="kv"><span>App name</span><code>My Playlist Mover</code><button class="cp" data-cp="My Playlist Mover">Copy</button></div>
-          <div class="kv"><span>Description</span><code>Copy my playlists between my accounts</code><button class="cp" data-cp="Copy my playlists between my accounts">Copy</button></div>
-          <div class="kv"><span>Redirect URI</span><code id="redir"></code><button class="cp" id="cpRedir">Copy</button></div>
+          <div class="kv"><span>App name</span><code>My Playlist Mover</code><button class="cp alt" data-cp="My Playlist Mover">Copy</button></div>
+          <div class="kv"><span>Description</span><code>Copy my music between my accounts</code><button class="cp alt" data-cp="Copy my music between my accounts">Copy</button></div>
+          <div class="kv"><span>Redirect URI</span><code id="redir"></code><button class="cp alt" id="cpRedir">Copy</button></div>
           Tap <b>Add</b> next to the Redirect URI, tick the terms box, then <b>Save</b>.<br><span class="muted">The name can't start with "Spot".</span></li>
-        <li>Open <b>User Management</b> and add <b>both</b> accounts you'll use (name + the email each Spotify account logs in with).</li>
+        <li>Open <b>User Management</b> and add <b>both</b> accounts you'll use (a name, and the email each Spotify account logs in with).</li>
         <li>Go back to <b>Basic Information</b>, copy the <b>Client ID</b> and paste it here:</li>
       </ol>
       <div class="row">
@@ -88,7 +78,7 @@ ol.big li{margin:12px 0}
         <button id="saveCid">Save</button>
       </div>
       <p class="muted" id="cidMsg"></p>
-      <button class="alt" id="toShared">Go back to the shared app</button>
+      <button class="alt" id="toShared">Go back — I was invited</button>
     </div>
   </div>
 </section>
@@ -96,9 +86,16 @@ ol.big li{margin:12px 0}
 <section>
   <div class="n">2</div>
   <div>
+    <style>
+    .accts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+    .acct{background:var(--card);padding:16px;border-left:6px solid var(--line)}
+    .acct.on{border-left-color:var(--ok)}
+    .acct b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+    .acct .who{font-size:20px;font-weight:600;margin:4px 0 12px}
+    </style>
     <h2>Sign in to both accounts</h2>
     <div class="accts" id="accts"></div>
-    <p class="muted">Signing into the second account? On Spotify's screen choose <b>"Not you?"</b> to switch user.</p>
+    <p class="muted">Signing into the second account? On Spotify's screen tap <b>"Not you?"</b> first, so you don't sign into the same account twice.</p>
     <div class="note" id="authNote"></div>
   </div>
 </section>
@@ -106,34 +103,72 @@ ol.big li{margin:12px 0}
 <section>
   <div class="n">3</div>
   <div>
-    <h2>Pick what to transfer</h2>
-    <div class="row" style="margin-bottom:10px">
-      <button class="alt" id="loadBtn" disabled>Load source playlists</button>
-      <button class="alt" id="allBtn" disabled>Select all</button>
-      <button class="alt" id="noneBtn" disabled>Clear</button>
+    <style>
+    .list{border:2px solid var(--ink);max-height:480px;overflow:auto;margin-top:10px}
+    .grp{padding:8px 12px;font-size:13px;font-weight:700;background:var(--card);position:sticky;top:0;z-index:1}
+    .pl{display:flex;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+    .pl>label{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer}
+    .pl input{width:22px;height:22px;accent-color:var(--red);flex:none}
+    .pl .t{flex:1}.pl .c{color:var(--mute);font-size:14px;white-space:nowrap}
+    .pl small{display:block;color:var(--mute);font-size:13px}
+    .pl select{padding:6px 8px;font-size:14px;border-width:1px}
+    .opts{display:grid;gap:12px;margin:16px 0 0}
+    .opts label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .opts input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+    </style>
+    <h2>Pick what to move</h2>
+    <p class="muted" id="pickHint">Sign in to the account you're moving <b>from</b> and your music will show up here.</p>
+    <div class="row">
+      <input type="search" id="q" placeholder="Search playlists" hidden>
+      <button class="alt" id="allBtn" hidden>Select everything</button>
+      <button class="alt" id="noneBtn" hidden>Clear</button>
       <span class="muted" id="selCount"></span>
     </div>
-    <div class="list" id="list"><div class="pl muted">Sign in to the source account, then load its playlists.</div></div>
-    <div class="opts">
-      <label><input type="checkbox" id="optPublic"> Make copies public</label>
-      <label><input type="checkbox" id="optSkip" checked> Skip playlists already copied (same name)</label>
-      <label>Name suffix <input type="text" id="optSuffix" style="width:140px" placeholder="(none)"></label>
-    </div>
+    <div class="list" id="list" hidden></div>
+    <details class="opts" id="moreOpts" hidden>
+      <summary>More options</summary>
+      <label><input type="checkbox" id="optPublic"> Make copied playlists public (normally private)</label>
+      <label>If a playlist was already copied before:
+        <select id="optExisting">
+          <option value="update">Add only the new songs</option>
+          <option value="skip">Leave it alone</option>
+          <option value="new">Make another copy</option>
+        </select></label>
+    </details>
   </div>
 </section>
 
 <section>
   <div class="n">4</div>
   <div>
-    <h2>Transfer</h2>
-    <div class="row"><button id="goBtn" disabled>Start transfer</button><button class="alt" id="stopBtn" disabled>Stop</button></div>
-    <div class="row" style="margin-top:10px"><button class="alt" id="fixBtn" disabled>Fix Liked Songs order</button><span class="muted">Already copied but shuffled? This puts them in the right order.</span></div>
-    <div class="note" id="fixAsk" hidden>
-      <p style="margin:0 0 10px">This removes the copied Liked Songs from the <b>destination</b> account only, then saves them again oldest-first so the order matches. Your source account isn't touched. It can take up to <b id="fixMins">a few</b> minutes — keep the page open and your screen on.</p>
-      <div class="row"><button id="fixYes">Yes, fix the order</button><button class="alt" id="fixNo">Cancel</button></div>
+    <style>
+    #summary{margin:0 0 14px}
+    .bar{height:12px;background:var(--line);margin:14px 0 8px}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+    #status{font-size:18px;font-weight:600;min-height:1.5em}
+    #report{margin-top:16px}#report:empty{display:none}
+    .res{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.res b{flex:none;width:1.4em}
+    .miss{font-size:14px;color:var(--mute);margin:4px 0 0 2em}
+    #log{background:var(--card);padding:12px;font:13px/1.5 ui-monospace,monospace;max-height:260px;overflow:auto;white-space:pre-wrap}
+    #fixAsk p{margin:0 0 10px}
+    </style>
+    <h2>Move it</h2>
+    <p id="summary" class="muted">Pick what to move first.</p>
+    <div class="row">
+      <button class="big" id="goBtn" disabled>Start moving</button>
+      <button class="alt" id="stopBtn" hidden>Pause</button>
     </div>
     <div class="bar"><i id="prog"></i></div>
-    <div id="log">Waiting…</div>
+    <div id="status"></div>
+    <div id="report"></div>
+    <details style="margin-top:14px"><summary>Details</summary><div id="log">Nothing yet.</div></details>
+    <details style="margin-top:8px"><summary>Liked Songs in the wrong order?</summary>
+      <p class="muted">If you copied Liked Songs with an older version of this site and they're shuffled, this fixes it. It removes the copies from the account you moved <b>to</b> and saves them again in order. The other account isn't touched.</p>
+      <button class="alt" id="fixBtn" disabled>Fix Liked Songs order</button>
+      <div class="note" id="fixAsk" hidden>
+        <p>This removes the copied Liked Songs from <b id="fixWho">the destination</b> only, then saves them again oldest-first. It can take up to <b id="fixMins">a few</b> minutes — keep this page open.</p>
+        <div class="row"><button id="fixYes">Yes, fix the order</button><button class="alt" id="fixNo">Cancel</button></div>
+      </div>
+    </details>
   </div>
 </section>
 </main>
@@ -142,247 +177,428 @@ ol.big li{margin:12px 0}
 {
 const API='https://api.spotify.com/v1', AUTH='https://accounts.spotify.com';
 const REDIRECT=location.origin+location.pathname;
+const TOKV=2; // bump when scopes change, so people sign in again
 const SCOPES={
-  src:'playlist-read-private playlist-read-collaborative user-library-read',
-  dst:'playlist-read-private playlist-modify-private playlist-modify-public user-library-modify user-library-read'
+  src:'playlist-read-private playlist-read-collaborative user-library-read user-follow-read',
+  dst:'playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public user-library-read user-library-modify user-follow-read user-follow-modify ugc-image-upload'
 };
+const DEFAULT_CID='de822e72b0e84799a342e22c14f6be7c';
+const GAP=window.__sfGap??1100;          // ms between single saves (Spotify keeps "date added" to the second)
 const $=id=>document.getElementById(id);
-const ls={get(k){try{return JSON.parse(localStorage.getItem('sf_'+k))}catch{return null}},set(k,v){try{localStorage.setItem('sf_'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('sf_'+k)}catch{}}};
+const ls={get(k){try{return JSON.parse(localStorage.getItem('sf_'+k))}catch{return null}},set(k,v){try{localStorage.setItem('sf_'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('sf_'+k)}catch{}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const chunk=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
+const usable=u=>!!u&&!u.startsWith('spotify:local:');
+const plural=(n,w)=>`${n.toLocaleString()} ${w}${n===1?'':'s'}`;
 const accounts={src:null,dst:null};
-let playlists=[], stop=false, running=false;
+let rows=[], running=false, stop=false, job=null;
 
-$('redir').textContent=REDIRECT;
-// Shared app (owner's) is the default; "own" holds a visitor's own Client ID.
-const DEFAULT_CID='de822e72b0e84799a342e22c14f6be7c';
+// ---------- connection mode (shared app or your own) ----------
 {const old=ls.get('cid');if(old&&old!==DEFAULT_CID&&!ls.get('own'))ls.set('own',old);ls.del('cid')}
 const CID=()=>ls.get('own')||DEFAULT_CID;
-function showMode(){const own=!!ls.get('own')||showOwn;$('modeShared').hidden=own;$('modeOwn').hidden=!own;$('cid').value=ls.get('own')||''}
 let showOwn=false;
-function signOutAll(){['src','dst'].forEach(s=>{ls.del('tok_'+s);accounts[s]=null});playlists=[];renderList();renderAccts()}
+function showMode(){const own=!!ls.get('own')||showOwn;$('modeShared').hidden=own;$('modeOwn').hidden=!own;$('cid').value=ls.get('own')||''}
+function signOutAll(){['src','dst'].forEach(s=>{ls.del('tok_'+s);accounts[s]=null});rows=[];renderList();renderAccts()}
+$('redir').textContent=REDIRECT;$('cpRedir').dataset.cp=REDIRECT;
 $('toOwn').addEventListener('click',()=>{showOwn=true;showMode();$('cid').focus()});
 $('toShared').addEventListener('click',()=>{const had=!!ls.get('own');showOwn=false;ls.del('own');$('cidMsg').textContent='';showMode();if(had)signOutAll()});
-$('cpRedir').dataset.cp=REDIRECT;
+$('saveCid').addEventListener('click',()=>{const v=$('cid').value.trim();
+  if(!/^[0-9a-f]{32}$/i.test(v)){$('cidMsg').textContent='That doesn\'t look like a Client ID (32 letters and numbers).';return}
+  const changed=ls.get('own')!==v;ls.set('own',v);$('cidMsg').textContent='Saved — now sign in (step 2).';if(changed)signOutAll()});
 document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;
   try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch{b.textContent='Select & copy'}
   setTimeout(()=>b.textContent='Copy',1500)});
-if(location.protocol==='file:') $('cidMsg').innerHTML='<span class="err">Open this page from a web address, not as a file — Spotify can\'t redirect back to a file.</span>';
 
-// Plain-English help when Spotify refuses an account
 function explain(msg){
   const m=String(msg);
+  if(/insufficient.*scope/i.test(m)) return 'This sign-in is missing a permission. Tap "Sign out" on both accounts and sign in again.';
   if(/403|not be registered|not registered|forbidden/i.test(m))
-    return ls.get('own')
-      ? 'Spotify refused this account. Check that its email is added under User Management in your Spotify app, and that the account that made the app has Premium.'
-      : 'This account isn\'t allowed on the shared app yet. Ask the site owner to add its email — or tap "Use my own Spotify app instead" in step 1.';
+    return ls.get('own')?'Spotify refused this account. Check its email is added under User Management in your Spotify app, and that the account that made the app has Premium.'
+      :'This account isn\'t allowed on the shared connection yet. Ask the site owner to add its email — or tap "I wasn\'t invited — set up my own" in step 1.';
   if(/invalid_client|invalid client/i.test(m)) return 'Spotify doesn\'t recognise that Client ID. Copy it again from your app\'s Basic Information page.';
   if(/redirect/i.test(m)) return 'The Redirect URI in your Spotify app doesn\'t match. Copy it again from step 1 — it must match exactly, including the / at the end.';
   return '';
 }
 function note(msg){$('authNote').textContent=explain(msg)}
+function log(msg,cls){const l=$('log');if(l.dataset.used!=='1'){l.textContent='';l.dataset.used='1'}
+  const s=document.createElement('div');if(cls)s.className=cls;s.textContent=msg;l.appendChild(s);l.scrollTop=l.scrollHeight}
+function status(t){$('status').textContent=t}
 
-function log(msg,cls){const l=$('log');if(l.textContent==='Waiting…')l.textContent='';const s=document.createElement('div');if(cls)s.className=cls;s.textContent=msg;l.appendChild(s);l.scrollTop=l.scrollHeight}
-
-// ---------- PKCE auth ----------
+// ---------- sign-in (PKCE) ----------
 const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function rand(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a)}
 async function login(slot){
-  const cid=CID();
-  const verifier=rand(64), state=slot+'.'+rand(16);
+  const verifier=rand(64),state=slot+'.'+rand(16);
   const challenge=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
   ls.set('pkce',{verifier,state});
-  const p=new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:REDIRECT,code_challenge_method:'S256',code_challenge:challenge,scope:SCOPES[slot],state,show_dialog:'true'});
-  location.href=AUTH+'/authorize?'+p;
+  location.href=AUTH+'/authorize?'+new URLSearchParams({client_id:CID(),response_type:'code',redirect_uri:REDIRECT,code_challenge_method:'S256',code_challenge:challenge,scope:SCOPES[slot],state,show_dialog:'true'});
 }
 async function tokenReq(body){
   const r=await fetch(AUTH+'/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
-  const j=await r.json(); if(!r.ok) throw new Error(j.error_description||j.error||'Token error');
-  return j;
+  const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||'Token error');return j;
 }
-function saveTok(slot,j,old){const t={access:j.access_token,refresh:j.refresh_token||old?.refresh,exp:Date.now()+(j.expires_in-60)*1000};ls.set('tok_'+slot,t);return t}
+function saveTok(slot,j,old){const t={v:TOKV,access:j.access_token,refresh:j.refresh_token||old?.refresh,exp:Date.now()+(j.expires_in-60)*1000};ls.set('tok_'+slot,t);return t}
 async function handleRedirect(){
-  const q=new URLSearchParams(location.search); if(!q.has('code')&&!q.has('error')) return;
+  const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;
   history.replaceState(null,'',REDIRECT);
-  const pk=ls.get('pkce'); ls.del('pkce');
+  const pk=ls.get('pkce');ls.del('pkce');
   if(q.get('error')){log('Spotify sign-in cancelled: '+q.get('error'),'err');note(q.get('error'));return}
-  if(!pk||pk.state!==q.get('state')){log('Sign-in state mismatch — please try again.','err');return}
+  if(!pk||pk.state!==q.get('state')){log('Sign-in didn\'t match — please try again.','err');return}
   const slot=pk.state.split('.')[0];
-  try{const j=await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,client_id:CID(),code_verifier:pk.verifier});saveTok(slot,j)}
+  try{saveTok(slot,await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,client_id:CID(),code_verifier:pk.verifier}))}
   catch(e){log('Sign-in failed: '+e.message,'err');note(e.message)}
 }
 async function token(slot){
-  let t=ls.get('tok_'+slot); if(!t) throw new Error('Not signed in ('+slot+')');
-  if(Date.now()>t.exp){const j=await tokenReq({grant_type:'refresh_token',refresh_token:t.refresh,client_id:CID()});t=saveTok(slot,j,t)}
+  let t=ls.get('tok_'+slot);if(!t)throw new Error('Not signed in');
+  if(Date.now()>t.exp)t=saveTok(slot,await tokenReq({grant_type:'refresh_token',refresh_token:t.refresh,client_id:CID()}),t);
   return t.access;
 }
 
-// ---------- API helper with rate-limit handling ----------
+// ---------- Spotify API helper (waits on rate limits, retries hiccups) ----------
 async function api(slot,path,opt={}){
-  for(let tries=0;tries<6;tries++){
-    const r=await fetch(path.startsWith('http')?path:API+path,{...opt,headers:{Authorization:'Bearer '+await token(slot),'Content-Type':'application/json',...(opt.headers||{})}});
-    if(r.status===429){const s=+r.headers.get('Retry-After')||2;log(`Rate limited, waiting ${s}s…`,'muted');await sleep(s*1000+250);continue}
+  for(let tries=0;tries<8;tries++){
+    let r;
+    try{r=await fetch(path.startsWith('http')?path:API+path,{...opt,headers:{Authorization:'Bearer '+await token(slot),'Content-Type':'application/json',...(opt.headers||{})}})}
+    catch(e){if(tries<4){await sleep(2000*(tries+1));continue}throw new Error('No connection — check your internet')}
+    if(r.status===429){const s=+r.headers.get('Retry-After')||2;log(`Spotify asked us to slow down — waiting ${s}s`);await sleep(s*1000+250);continue}
     if(r.status===401&&tries===0){const t=ls.get('tok_'+slot);if(t){t.exp=0;ls.set('tok_'+slot,t)}continue}
-    if(r.status>=500&&tries<3){await sleep(1500);continue}
-    if(r.status===204) return null;
-    const txt=await r.text(); let j=null; try{j=txt?JSON.parse(txt):null}catch{}
-    if(!r.ok) throw new Error((j?.error?.message||txt||r.statusText)+' ['+r.status+']');
+    if(r.status>=500&&tries<4){await sleep(1500*(tries+1));continue}
+    if(r.status===204)return null;
+    const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch{}
+    if(!r.ok)throw new Error((j?.error?.message||j?.error_description||txt||r.statusText)+' ['+r.status+']');
     return j;
   }
-  throw new Error('Too many retries');
+  throw new Error('Spotify kept refusing — try again in a minute');
 }
-async function pages(slot,path){const out=[];let next=path;while(next){const j=await api(slot,next);out.push(...(j.items||[]));next=j.next}return out}
+async function pages(slot,path,key){
+  const out=[];let next=path;
+  while(next){const j0=await api(slot,next);const j=key?j0[key]:j0;out.push(...(j.items||[]));next=j.next}
+  return out;
+}
+const lib=(slot,uris,method)=>api(slot,'/me/library?uris='+encodeURIComponent(uris.join(',')),{method});
 
-// ---------- accounts UI ----------
+// ---------- accounts ----------
 async function loadMe(slot){
-  if(!ls.get('tok_'+slot)) return accounts[slot]=null;
-  try{accounts[slot]=await api(slot,'/me')}catch(e){accounts[slot]=null;ls.del('tok_'+slot);log(`${slot==='src'?'Source':'Destination'} sign-in didn't work: ${e.message}`,'err');note(e.message)}
+  const t=ls.get('tok_'+slot);if(!t)return accounts[slot]=null;
+  if(t.v!==TOKV){ls.del('tok_'+slot);$('authNote').textContent='Spotifuse got new features — please sign in to both accounts again.';return accounts[slot]=null}
+  try{accounts[slot]=await api(slot,'/me')}catch(e){accounts[slot]=null;ls.del('tok_'+slot);log(`Sign-in didn't work: ${e.message}`,'err');note(e.message)}
 }
+const nameOf=s=>accounts[s]?.display_name||accounts[s]?.id||'';
 function renderAccts(){
-  $('accts').innerHTML=['src','dst'].map(s=>{const a=accounts[s];const lab=s==='src'?'From (source)':'To (destination)';
-    return `<div class="acct ${a?'on':''}"><b>${lab}</b><div class="who">${a?esc(a.display_name||a.id):'Not connected'}</div>
+  $('accts').innerHTML=['src','dst'].map(s=>{const a=accounts[s];
+    const lab=s==='src'?'Move FROM (your old account)':'Move TO (your new account)';
+    return `<div class="acct ${a?'on':''}"><b>${lab}</b><div class="who">${a?'✓ '+esc(nameOf(s)):'Not signed in'}</div>
     ${a?`<button class="alt" data-out="${s}">Sign out</button>`:`<button data-in="${s}">Sign in</button>`}</div>`}).join('');
-  $('loadBtn').disabled=!accounts.src;
-  if(accounts.src&&accounts.dst&&accounts.src.id===accounts.dst.id) log('Both slots are the same Spotify account. Sign out of the destination and use "Not you?" to pick the other account.','err');
-  updateGo();
+  if(accounts.src&&accounts.dst&&accounts.src.id===accounts.dst.id)
+    $('authNote').textContent='Both boxes are the same Spotify account. Tap "Sign out" on the right, then sign in again and tap "Not you?" on Spotify\'s screen to pick your other account.';
+  updateUI();
 }
-$('accts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.in) login(b.dataset.in);
-  if(b.dataset.out){ls.del('tok_'+b.dataset.out);accounts[b.dataset.out]=null;if(b.dataset.out==='src'){playlists=[];renderList()}renderAccts()}});
-$('saveCid').addEventListener('click',()=>{const v=$('cid').value.trim();
-  if(!/^[0-9a-f]{32}$/i.test(v)){$('cidMsg').textContent='That doesn\'t look like a Client ID (32 letters and numbers).';return}
-  const changed=ls.get('own')!==v; ls.set('own',v); $('cidMsg').textContent='Saved — now sign in below (step 2).';
-  if(changed) signOutAll();});
+$('accts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;
+  if(b.dataset.in)login(b.dataset.in);
+  if(b.dataset.out){ls.del('tok_'+b.dataset.out);accounts[b.dataset.out]=null;$('authNote').textContent='';if(b.dataset.out==='src'){rows=[];renderList()}renderAccts()}});
+const bothOK=()=>accounts.src&&accounts.dst&&accounts.src.id!==accounts.dst.id;
 
-// ---------- playlist list ----------
-async function loadPlaylists(){
-  $('loadBtn').disabled=true;$('list').innerHTML='<div class="pl muted">Loading…</div>';
-  try{
-    const items=await pages('src','/me/playlists?limit=50');
-    const liked=await api('src','/me/tracks?limit=1');
-    playlists=[{id:'__liked',name:'Liked Songs',count:liked.total,liked:true,owner:'you'},
-      ...items.filter(Boolean).map(p=>({id:p.id,name:p.name,desc:p.description,count:(p.items||p.tracks)?.total??'?',owner:p.owner?.display_name||p.owner?.id,mine:p.owner?.id===accounts.src.id}))];
-    renderList();
-  }catch(e){$('list').innerHTML=`<div class="pl err">Could not load playlists: ${esc(e.message)}</div>`}
-  $('loadBtn').disabled=false;
+// ---------- what can be moved ----------
+const KINDS={
+  liked:{label:'Liked Songs',unit:'song'},
+  albums:{label:'Saved albums',unit:'album'},
+  artists:{label:'Artists you follow',unit:'artist'},
+  shows:{label:'Podcasts you follow',unit:'podcast'},
+};
+async function count(path,key){try{const j=await api('src',path);return (key?j[key]:j).total}catch{return null}}
+async function loadLibrary(){
+  $('pickHint').textContent='Loading your music…';
+  const [liked,albums,artists,shows,pls]=await Promise.all([
+    count('/me/tracks?limit=1'),count('/me/albums?limit=1'),count('/me/following?type=artist&limit=1','artists'),count('/me/shows?limit=1'),
+    pages('src','/me/playlists?limit=50').catch(e=>{log('Could not load playlists: '+e.message,'err');return[]})]);
+  rows=[];
+  for(const [k,n] of Object.entries({liked,albums,artists,shows}))
+    if(n!=null&&n>0)rows.push({key:k,kind:k,name:KINDS[k].label,count:n,sel:true,group:'Your library'});
+  for(const p of pls.filter(Boolean)){
+    const mine=p.owner?.id===accounts.src.id;
+    rows.push({key:'pl:'+p.id,kind:'playlist',id:p.id,name:p.name||'Untitled',desc:p.description||'',count:(p.items||p.tracks)?.total??0,
+      owner:p.owner?.display_name||p.owner?.id||'someone',mine,action:mine?'copy':'follow',sel:true,group:mine?'Playlists you made':'Playlists you follow'});
+  }
+  $('pickHint').textContent=rows.length?'Everything is ticked. Untick anything you don\'t want to move.':'This account has nothing to move yet.';
+  renderList();
 }
 function renderList(){
-  if(!playlists.length){$('list').innerHTML='<div class="pl muted">No playlists loaded.</div>';['allBtn','noneBtn'].forEach(i=>$(i).disabled=true);updateGo();return}
-  $('list').innerHTML=playlists.map((p,i)=>`<label class="pl"><input type="checkbox" data-i="${i}" ${p.sel?'checked':''}>
-    <span class="t">${esc(p.name)}${p.liked?'':`<small>${p.mine?'Yours':'By '+esc(p.owner)}</small>`}</span><span class="c">${esc(p.count)} items</span></label>`).join('');
-  ['allBtn','noneBtn'].forEach(i=>$(i).disabled=false);updateGo();
+  const has=rows.length>0;
+  for(const id of ['list','allBtn','noneBtn','moreOpts'])$(id).hidden=!has;
+  $('q').hidden=rows.filter(r=>r.kind==='playlist').length<8;
+  if(!has){$('list').innerHTML='';$('pickHint').innerHTML='Sign in to the account you\'re moving <b>from</b> and your music will show up here.';updateUI();return}
+  const q=$('q').value.trim().toLowerCase();let html='',grp='';
+  rows.forEach((r,i)=>{
+    if(q&&r.kind==='playlist'&&!r.name.toLowerCase().includes(q))return;
+    if(r.group!==grp){grp=r.group;html+=`<div class="grp">${esc(grp)}</div>`}
+    const unit=r.kind==='playlist'?'song':KINDS[r.kind].unit;
+    const sub=r.kind==='playlist'&&!r.mine?`<small>By ${esc(r.owner)}</small>`:'';
+    const act=r.kind==='playlist'&&!r.mine?`<select data-act="${i}" aria-label="What to do with ${esc(r.name)}"><option value="follow"${r.action==='follow'?' selected':''}>Follow it</option><option value="copy"${r.action==='copy'?' selected':''}>Make a copy</option></select>`:'';
+    html+=`<div class="pl"><label><input type="checkbox" data-i="${i}" ${r.sel?'checked':''}><span class="t">${esc(r.name)}${sub}</span><span class="c">${plural(r.count,unit)}</span></label>${act}</div>`;
+  });
+  $('list').innerHTML=html||'<div class="pl muted">No playlists match.</div>';
+  updateUI();
 }
-$('list').addEventListener('change',e=>{const i=e.target.dataset.i;if(i!=null){playlists[i].sel=e.target.checked;updateGo()}});
-$('loadBtn').addEventListener('click',loadPlaylists);
-$('allBtn').addEventListener('click',()=>{playlists.forEach(p=>p.sel=true);renderList()});
-$('noneBtn').addEventListener('click',()=>{playlists.forEach(p=>p.sel=false);renderList()});
-function updateGo(){const n=playlists.filter(p=>p.sel).length;$('selCount').textContent=n?n+' selected':'';
-  const both=accounts.src&&accounts.dst&&accounts.src.id!==accounts.dst.id;
-  $('goBtn').disabled=running||!n||!both; $('fixBtn').disabled=running||!both}
+$('list').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.i!=null){rows[t.dataset.i].sel=t.checked}
+  if(t.dataset.act!=null){rows[t.dataset.act].action=t.value;rows[t.dataset.act].sel=true;renderList();return}
+  updateUI()});
+$('q').addEventListener('input',renderList);
+$('allBtn').addEventListener('click',()=>{rows.forEach(r=>r.sel=true);renderList()});
+$('noneBtn').addEventListener('click',()=>{rows.forEach(r=>r.sel=false);renderList()});
 
-// ---------- transfer ----------
-const chunk=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
-const usable=u=>u&&!u.startsWith('spotify:local:');
-async function readPlaylist(id){
-  const rows=await pages('src',`/playlists/${id}/items?limit=100&additional_types=track,episode`);
-  return rows.map(r=>(r.item||r.track)?.uri);
+const estMin=n=>Math.max(1,Math.round(n*(GAP+300)/60000));
+function updateUI(){
+  const sel=rows.filter(r=>r.sel);
+  $('selCount').textContent=sel.length?`${sel.length} selected`:'';
+  if(!sel.length)$('summary').textContent=rows.length?'Tick at least one thing to move.':'Pick what to move first.';
+  else{
+    const parts=sel.map(r=>r.kind==='playlist'?null:plural(r.count,KINDS[r.kind].unit));
+    const cp=sel.filter(r=>r.kind==='playlist'&&r.action==='copy').length, fo=sel.filter(r=>r.kind==='playlist'&&r.action==='follow').length;
+    if(cp)parts.push(`copy ${plural(cp,'playlist')}`);if(fo)parts.push(`follow ${plural(fo,'playlist')}`);
+    const liked=sel.find(r=>r.kind==='liked');
+    $('summary').innerHTML=`This will move: <b>${esc(parts.filter(Boolean).join(', '))}</b>`+
+      (bothOK()?` from <b>${esc(nameOf('src'))}</b> to <b>${esc(nameOf('dst'))}</b>.`:'.')+
+      (liked?` <br><span class="muted">Liked Songs usually take seconds. If Spotify won't accept their original dates, they're saved one per second to keep the order — up to about ${estMin(liked.count)} min. You can pause and continue later.</span>`:'');
+  }
+  $('goBtn').disabled=running||!sel.length||!bothOK()||!!pendingJob();
+  $('fixBtn').disabled=running||!bothOK();
+  $('stopBtn').hidden=!running;
+  for(const b of document.querySelectorAll('#list input,#list select,#allBtn,#noneBtn'))b.disabled=running;
 }
-async function copyPlaylist(p,existing){
-  const name=p.name+($('optSuffix').value.trim()?' '+$('optSuffix').value.trim():'');
-  if($('optSkip').checked&&existing.has(name)){log(`↷ Skipped "${name}" — already exists on destination.`);return}
-  log(`→ Reading "${p.name}"…`);
-  const all=await readPlaylist(p.id), uris=all.filter(usable), dropped=all.length-uris.length;
-  const pl=await api('dst','/me/playlists',{method:'POST',body:JSON.stringify({name,public:$('optPublic').checked,description:(p.desc||'').replace(/<[^>]*>/g,'').slice(0,280)})});
-  for(const c of chunk(uris,100)){if(stop)throw new Error('Stopped');await api('dst',`/playlists/${pl.id}/items`,{method:'POST',body:JSON.stringify({uris:c})})}
-  existing.add(name);
-  log(`✓ "${name}" — ${uris.length} items copied${dropped?`, ${dropped} skipped (local files or unavailable)`:''}`,'good');
+
+// ---------- keeping the phone awake + warning before leaving ----------
+let lock=null;
+async function awake(on){try{if(on&&'wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}if(!on&&lock){await lock.release();lock=null}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState==='visible')awake(true)});
+addEventListener('beforeunload',e=>{if(running){e.preventDefault();e.returnValue=''}});
+
+// ---------- the job: a saved plan, so a transfer can continue after a pause or reload ----------
+function saveJob(){if(job&&!ls.set('job',job))log('Could not save progress on this device (storage full).','err')}
+const pendingJob=()=>{const j=ls.get('job');return j&&j.tasks.some(t=>t.state!=='done'&&t.state!=='failed'&&t.state!=='skipped')?j:null};
+function jobProgress(j){const total=j.tasks.reduce((a,t)=>a+Math.max(1,t.total||1),0),done=j.tasks.reduce((a,t)=>a+(t.state==='done'||t.state==='failed'||t.state==='skipped'?Math.max(1,t.total||1):Math.min(t.done||0,t.total||1)),0);return total?done/total:0}
+function showResume(){
+  const j=pendingJob(),box=$('resume');
+  if(!j||running){box.hidden=true;return}
+  const left=j.tasks.filter(t=>!['done','failed','skipped'].includes(t.state)).map(t=>t.name);
+  const ready=accounts.src?.id===j.src&&accounts.dst?.id===j.dst;
+  box.hidden=false;
+  box.innerHTML=`<p><b>You have a move that isn't finished</b> (${Math.round(jobProgress(j)*100)}% done) — still to go: ${esc(left.slice(0,4).join(', '))}${left.length>4?` and ${left.length-4} more`:''}.</p>`+
+    (ready?'<div class="row"><button class="big" id="contBtn">Continue</button><button class="alt" id="dropBtn">Start over instead</button></div>'
+          :`<p class="muted">Sign in to <b>${esc(j.srcName)}</b> (from) and <b>${esc(j.dstName)}</b> (to) in step 2 to continue.</p><button class="alt" id="dropBtn">Forget it</button>`);
+  $('contBtn')?.addEventListener('click',()=>run(j));
+  $('dropBtn').addEventListener('click',()=>{ls.del('job');showResume();updateUI()});
 }
-// Liked Songs: Spotify stores "date added" to the second and shuffles ties,
-// so songs must either keep their original dates or be saved one per second.
-const GAP=window.__sfGap??1100;
-const trackId=u=>u&&u.startsWith('spotify:track:')?u.slice(14):null;
-const mins=n=>Math.max(1,Math.round(n*(GAP+300)/60000));
+
+function buildJob(fix){
+  const opts={public:$('optPublic').checked,existing:$('optExisting').value};
+  const order={playlist:0,albums:1,shows:2,artists:3,liked:4};
+  const tasks=fix?[{kind:'liked',name:'Liked Songs (fixing order)',fix:true,state:'todo',done:0,total:rows.find(r=>r.kind==='liked')?.count||0}]
+    :rows.filter(r=>r.sel).sort((a,b)=>order[a.kind]-order[b.kind]||(a.action==='follow')-(b.action==='follow'))
+      .map(r=>({kind:r.kind,id:r.id,name:r.name,desc:r.desc,action:r.action,state:'todo',done:0,total:r.count}));
+  return {v:1,src:accounts.src.id,dst:accounts.dst.id,srcName:nameOf('src'),dstName:nameOf('dst'),opts,tasks,started:Date.now()};
+}
+
+async function run(j){
+  job=j;running=true;stop=false;$('resume').hidden=true;$('report').innerHTML='';updateUI();awake(true);
+  log(`Moving from ${job.srcName} to ${job.dstName}`);
+  try{
+    for(const t of job.tasks){
+      if(['done','failed','skipped'].includes(t.state))continue;
+      if(stop)break;
+      t.state='running';saveJob();
+      try{await RUN[t.action==='follow'?'follow':t.kind](t);if(t.state==='running')t.state='done'}
+      catch(e){if(e.message==='Paused'){t.state='todo';saveJob();break}t.state='failed';t.error=e.message;log(`✗ ${t.name}: ${e.message}`,'err')}
+      saveJob();
+    }
+    if(stop){status('Paused. Tap Continue at the top whenever you\'re ready.');log('Paused.')}
+    else{status('Checking everything arrived…');await verify(job);ls.del('job');status('All done!');$('prog').style.width='100%';log('Done.','good')}
+  }catch(e){status('Something went wrong: '+e.message);log(e.message,'err')}
+  running=false;awake(false);updateUI();showResume();
+}
+function tick(t,label){
+  $('prog').style.width=(jobProgress(job)*100)+'%';
+  const left=t.slow?` · about ${estMin(t.total-t.done)} min left`:'';
+  status(`${label||t.name}: ${t.done.toLocaleString()} of ${t.total.toLocaleString()}${left}`);
+}
+const halt=()=>{if(stop)throw new Error('Paused')};
+
+// ---------- Liked Songs (and other dated things) in order ----------
+// Spotify stores "date added" to the second and shuffles ties. So we either keep the original dates,
+// or save one item per second, oldest first. Progress is saved after every step.
 async function readLiked(){
-  const rows=await pages('src','/me/tracks?limit=50');
-  const all=rows.map(r=>({uri:(r.item||r.track)?.uri,added:r.added_at}));
-  const items=all.filter(x=>usable(x.uri)).reverse(); // oldest first
+  const rowsL=await pages('src','/me/tracks?limit=50');
+  const all=rowsL.map(r=>{const tr=r.item||r.track;return [tr?.uri,r.added_at,tr?`${tr.name||''}${tr.artists?.[0]?' – '+tr.artists[0].name:''}`:'']});
+  const items=all.filter(x=>usable(x[0])).reverse();
   return {items,dropped:all.length-items.length};
 }
-async function saveWithDates(items){
-  // Older endpoint that accepts the original "date added". Probe with one song and check it stuck.
-  if(!items.length||!items.every(x=>trackId(x.uri)&&x.added)) return false;
-  const first=items[0];
-  try{await api('dst','/me/tracks',{method:'PUT',body:JSON.stringify({timestamped_ids:[{id:trackId(first.uri),added_at:first.added}]})})}catch{return false}
-  try{
-    const got=(await pages('dst','/me/tracks?limit=50')).find(r=>(r.item||r.track)?.uri===first.uri);
-    if(!got||new Date(got.added_at).getTime()!==new Date(first.added).getTime()) return false;
-  }catch{return false}
-  log('   Spotify accepted the original dates — copying fast, order will match exactly.');
-  let done=1;
-  for(const c of chunk(items.slice(1),50)){
-    if(stop)throw new Error('Stopped');
-    await api('dst','/me/tracks',{method:'PUT',body:JSON.stringify({timestamped_ids:c.map(x=>({id:trackId(x.uri),added_at:x.added}))})});
-    done+=c.length; if(done%500<50) log(`   …${done}/${items.length}`);
+const trackId=u=>u.startsWith('spotify:track:')?u.slice(14):null;
+async function probeDates(first){
+  // Older endpoint that keeps the original "date added". Try one song, then look for it.
+  try{await api('dst','/me/tracks',{method:'PUT',body:JSON.stringify({timestamped_ids:[{id:trackId(first[0]),added_at:first[1]}]})})}catch{return false}
+  try{let next='/me/tracks?limit=50',n=0;
+    while(next&&n++<60){const j=await api('dst',next);const hit=j.items.find(r=>(r.item||r.track)?.uri===first[0]);
+      if(hit)return new Date(hit.added_at).getTime()===new Date(first[1]).getTime();next=j.next}
+  }catch{}
+  return false;
+}
+async function saveOrdered(t,label){
+  const it=t.items;
+  if(t.mode==null){
+    t.mode=(t.kind==='liked'&&it.length&&it.every(x=>trackId(x[0])&&x[1])&&await probeDates(it[0]))?'dates':'slow';
+    if(t.mode==='dates'){t.done=Math.max(t.done,1);log('  Spotify kept the original dates — this will be quick.')}
+    else if(t.kind==='liked'&&it.length>40)log('  Saving one per second so the order matches. You can pause any time.');
+    saveJob();
   }
-  return true;
-}
-async function saveOnePerSecond(items){
-  log(`   Saving one song per second so the order matches — about ${mins(items.length)} min. Keep this page open and your screen on.`);
-  for(const [i,x] of items.entries()){
-    if(stop)throw new Error('Stopped');
-    await api('dst','/me/library?uris='+encodeURIComponent(x.uri),{method:'PUT'});
-    if((i+1)%100===0) log(`   …${i+1}/${items.length} (about ${mins(items.length-i-1)} min left)`);
-    $('prog').style.width=((i+1)/items.length*100)+'%';
-    await sleep(GAP); // a full gap after Spotify confirms, so no two songs share a second
-  }
-}
-async function saveLikedInOrder(items){
-  if(!(await saveWithDates(items))) await saveOnePerSecond(items);
-}
-async function copyLiked(){
-  log('→ Reading Liked Songs…');
-  const {items,dropped}=await readLiked();
-  await saveLikedInOrder(items);
-  log(`✓ Liked Songs — ${items.length} songs saved in order${dropped?`, ${dropped} skipped (local files or unavailable)`:''}`,'good');
-}
-async function fixLikedOrder(){
-  log('→ Reading Liked Songs from the source account…');
-  const {items}=await readLiked();
-  const want=new Set(items.map(x=>x.uri));
-  const have=(await pages('dst','/me/tracks?limit=50')).map(r=>(r.item||r.track)?.uri).filter(u=>want.has(u));
-  log(`   Removing ${have.length} out-of-order copies from the destination (the source account isn't touched)…`);
-  for(const c of chunk(have,40)){ if(stop)throw new Error('Stopped'); await api('dst','/me/library?uris='+encodeURIComponent(c.join(',')),{method:'DELETE'}) }
-  await saveLikedInOrder(items);
-  log(`✓ Liked Songs re-saved in order — ${items.length} songs`,'good');
-}
-$('goBtn').addEventListener('click',async()=>{
-  const todo=playlists.filter(p=>p.sel); running=true;stop=false;updateGo();$('stopBtn').disabled=false;$('loadBtn').disabled=true;
-  $('log').textContent='';log(`Transferring ${todo.length} item(s) from ${accounts.src.display_name||accounts.src.id} to ${accounts.dst.display_name||accounts.dst.id}`);
-  let ok=0,fail=0;
-  try{
-    const existing=new Set((await pages('dst','/me/playlists?limit=50')).filter(Boolean).filter(x=>x.owner?.id===accounts.dst.id).map(x=>x.name));
-    for(const [i,p] of todo.entries()){
-      if(stop){log('Stopped.','err');break}
-      try{p.liked?await copyLiked():await copyPlaylist(p,existing);ok++}
-      catch(e){fail++;log(`✗ "${p.name}" failed: ${e.message}`,'err');if(e.message==='Stopped')break}
-      $('prog').style.width=((i+1)/todo.length*100)+'%';
+  t.slow=t.mode==='slow';
+  if(t.mode==='dates'){
+    for(const c of chunk(it.slice(t.done),50)){halt();
+      await api('dst','/me/tracks',{method:'PUT',body:JSON.stringify({timestamped_ids:c.map(x=>({id:trackId(x[0]),added_at:x[1]}))})});
+      t.done+=c.length;saveJob();tick(t,label)}
+  }else{
+    while(t.done<it.length){halt();
+      await lib('dst',[it[t.done][0]],'PUT');t.done++;
+      if(t.done%5===0||t.done===it.length)saveJob();
+      tick(t,label);
+      if(t.done<it.length)await sleep(GAP); // full gap after Spotify confirms, so no two share a second
     }
-  }catch(e){log('Transfer failed: '+e.message,'err')}
-  log(`Done: ${ok} succeeded, ${fail} failed.`,fail?'err':'good');
-  running=false;$('stopBtn').disabled=true;$('loadBtn').disabled=false;updateGo();
-});
-$('fixBtn').addEventListener('click',()=>{const liked=playlists.find(p=>p.liked);$('fixMins').textContent=liked?mins(liked.count):'a few';$('fixAsk').hidden=false});
-$('fixNo').addEventListener('click',()=>{$('fixAsk').hidden=true});
-$('fixYes').addEventListener('click',async()=>{
-  $('fixAsk').hidden=true; running=true;stop=false;updateGo();$('stopBtn').disabled=false;$('loadBtn').disabled=true;
-  $('log').textContent='';
-  try{await fixLikedOrder();log('Done.','good')}catch(e){log('✗ Fixing the order failed: '+e.message,'err')}
-  running=false;$('stopBtn').disabled=true;$('loadBtn').disabled=false;updateGo();
-});
-$('stopBtn').addEventListener('click',()=>{stop=true;$('stopBtn').disabled=true;log('Stopping after current step…')});
+  }
+}
+const RUN={
+  async liked(t){
+    if(!t.items){log('→ Reading Liked Songs…');status('Reading Liked Songs…');const r=await readLiked();t.items=r.items;t.total=r.items.length;t.dropped=r.dropped;saveJob()}
+    if(t.fix&&!t.cleared){
+      const want=new Set(t.items.map(x=>x[0]));
+      const have=(await pages('dst','/me/tracks?limit=50')).map(r=>(r.item||r.track)?.uri).filter(u=>want.has(u));
+      log(`  Removing ${have.length} shuffled copies from ${job.dstName}…`);
+      for(const c of chunk(have,40)){halt();await lib('dst',c,'DELETE')}
+      t.cleared=true;t.done=0;t.mode=null;saveJob();
+    }
+    await saveOrdered(t);
+    log(`✓ Liked Songs — ${plural(t.items.length,'song')}${t.dropped?` (${t.dropped} skipped: local files or no longer on Spotify)`:''}`,'good');
+  },
+  async albums(t){await savedList(t,'/me/albums?limit=50','album')},
+  async shows(t){await savedList(t,'/me/shows?limit=50','show')},
+  async artists(t){
+    if(!t.items){status('Reading artists…');t.items=(await pages('src','/me/following?type=artist&limit=50','artists')).map(a=>a.uri);t.total=t.items.length;saveJob()}
+    for(const c of chunk(t.items.slice(t.done),40)){halt();await lib('dst',c,'PUT');t.done+=c.length;saveJob();tick(t)}
+    log(`✓ Followed ${plural(t.items.length,'artist')}`,'good');
+  },
+  async follow(t){
+    await lib('dst',['spotify:playlist:'+t.id],'PUT');t.done=t.total;tick(t);
+    log(`✓ Following "${t.name}"`,'good');
+  },
+  async playlist(t){
+    if(!t.items){
+      status(`Reading "${t.name}"…`);
+      const all=(await pages('src',`/playlists/${t.id}/items?limit=100&additional_types=track,episode`)).map(r=>(r.item||r.track)?.uri);
+      t.items=all.filter(usable);t.dropped=all.length-t.items.length;t.total=t.items.length;saveJob();
+    }
+    if(!t.dstId){
+      const map=ls.get(`map_${job.src}_${job.dst}`)||{};
+      let existing=null;
+      if(job.opts.existing!=='new'){
+        if(!job.dstPls)job.dstPls=(await pages('dst','/me/playlists?limit=50')).filter(p=>p&&p.owner?.id===job.dst).map(p=>({id:p.id,name:p.name}));
+        existing=job.dstPls.find(p=>p.id===map[t.id])||job.dstPls.find(p=>p.name===t.name);
+      }
+      if(existing&&job.opts.existing==='skip'){t.state='skipped';log(`↷ "${t.name}" was already copied — left alone`);return}
+      if(existing){
+        const have=new Set((await pages('dst',`/playlists/${existing.id}/items?limit=100&additional_types=track,episode`)).map(r=>(r.item||r.track)?.uri));
+        t.items=t.items.filter(u=>!have.has(u));t.total=t.items.length;t.updating=true;t.dstId=existing.id;saveJob();
+      }else{
+        const pl=await api('dst','/me/playlists',{method:'POST',body:JSON.stringify({name:t.name,public:job.opts.public,description:(t.desc||'').replace(/<[^>]*>/g,'').replace(/&[a-z#0-9]+;/gi,' ').slice(0,280)})});
+        t.dstId=pl.id;saveJob();
+      }
+      map[t.id]=t.dstId;ls.set(`map_${job.src}_${job.dst}`,map);
+    }
+    for(const c of chunk(t.items.slice(t.done),100)){halt();
+      await api('dst',`/playlists/${t.dstId}/items`,{method:'POST',body:JSON.stringify({uris:c})});t.done+=c.length;saveJob();tick(t)}
+    if(!t.updating&&!t.coverDone){t.cover=await copyCover(t.id,t.dstId);t.coverDone=true;saveJob()}
+    log(t.updating?`✓ "${t.name}" — ${plural(t.items.length,'new song')} added`
+      :`✓ "${t.name}" — ${plural(t.items.length,'song')}${t.dropped?`, ${t.dropped} skipped`:''}${t.cover==='copied'?', cover copied':''}`,'good');
+  },
+};
+async function savedList(t,path,what){
+  if(!t.items){status(`Reading ${t.name.toLowerCase()}…`);
+    t.items=(await pages('src',path)).map(r=>[(r[what]||r.item)?.uri,r.added_at,(r[what]||r.item)?.name||'']).filter(x=>x[0]).reverse();
+    t.total=t.items.length;saveJob()}
+  if(t.items.length<=150)await saveOrdered(t);                   // small lists: keep the order exactly
+  else for(const c of chunk(t.items.slice(t.done),40)){halt();await lib('dst',c.map(x=>x[0]),'PUT');t.done+=c.length;saveJob();tick(t);await sleep(GAP)}
+  log(`✓ ${t.name} — ${plural(t.items.length,KINDS[t.kind].unit)}`,'good');
+}
+async function copyCover(srcId,dstId){
+  try{
+    const imgs=await api('src',`/playlists/${srcId}/images`);const url=imgs?.[0]?.url;
+    if(!url||/mosaic/.test(url))return 'auto';                    // Spotify makes the collage itself
+    const blob=await (await fetch(url)).blob();
+    const bmp=await createImageBitmap(blob);
+    const c=document.createElement('canvas');const s=Math.min(1,640/Math.max(bmp.width,bmp.height));
+    c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    let q=.9,b64;do{b64=c.toDataURL('image/jpeg',q).split(',')[1];q-=.15}while(b64.length>250000&&q>.2);
+    await api('dst',`/playlists/${dstId}/images`,{method:'PUT',headers:{'Content-Type':'image/jpeg'},body:b64});
+    return 'copied';
+  }catch(e){log(`  (cover not copied: ${e.message})`);return 'failed'}
+}
 
-// ---------- boot ----------
-(async()=>{showMode();await handleRedirect();await Promise.all([loadMe('src'),loadMe('dst')]);renderAccts();if(accounts.src)loadPlaylists()})();
+// ---------- checking it all arrived ----------
+async function containsAll(uris){
+  const missing=[];
+  for(const c of chunk(uris,40)){const r=await api('dst','/me/library/contains?uris='+encodeURIComponent(c.join(',')));r.forEach((ok,i)=>{if(!ok)missing.push(c[i])})}
+  return missing;
+}
+async function verify(j){
+  const out=[];
+  for(const t of j.tasks){
+    let line={ok:true,name:t.name,text:''};
+    try{
+      if(t.state==='failed'){line={ok:false,name:t.name,text:'didn\'t finish: '+t.error}}
+      else if(t.state==='skipped'){line.text='already copied — left alone'}
+      else if(t.action==='follow'){line.text='now following'}
+      else if(t.kind==='playlist'){
+        const got=(await api('dst',`/playlists/${t.dstId}/items?limit=1`)).total;
+        line.text=t.updating?`${plural(t.items.length,'new song')} added (${got.toLocaleString()} in total)`:`${got.toLocaleString()} of ${t.items.length.toLocaleString()} songs`;
+        if(!t.updating&&got<t.items.length){line.ok=false;line.text+=' — some are missing'}
+      }else{
+        const uris=t.kind==='artists'?t.items:t.items.map(x=>x[0]);
+        const miss=await containsAll(uris);
+        const unit=KINDS[t.kind].unit;
+        line.text=`${(uris.length-miss.length).toLocaleString()} of ${plural(uris.length,unit)}`;
+        if(miss.length){line.ok=false;line.missing=miss;line.kind=t.kind;
+          const names=new Map((t.kind==='artists'?[]:t.items).map(x=>[x[0],x[2]]));line.names=miss.map(u=>names.get(u)||u)}
+        if(t.dropped)line.text+=` · ${t.dropped} couldn't be moved (local files or no longer on Spotify)`;
+      }
+    }catch(e){line.text+=' (couldn\'t double-check)'}
+    out.push(line);
+  }
+  const missingAll=out.filter(l=>l.missing);
+  $('report').innerHTML='<h3>Here\'s what moved</h3>'+out.map(l=>`<div class="res"><b class="${l.ok?'good':'warn'}">${l.ok?'✓':'!'}</b><div><b>${esc(l.name)}</b> — ${esc(l.text)}`+
+    (l.names?`<div class="miss">Missing: ${esc(l.names.slice(0,8).join('; '))}${l.names.length>8?` and ${l.names.length-8} more`:''}</div>`:'')+'</div></div>').join('')+
+    (missingAll.length?'<div class="row" style="margin-top:10px"><button id="missBtn">Copy the missing ones</button></div>':'<p class="good" style="margin-top:10px"><b>Everything arrived.</b> Open Spotify on your new account to see it.</p>');
+  $('missBtn')?.addEventListener('click',async()=>{
+    const tasks=missingAll.map(l=>({kind:l.kind,name:l.name+' (missing ones)',state:'todo',done:0,total:l.missing.length,
+      items:l.kind==='artists'?l.missing:l.missing.map((u,i)=>[u,null,l.names[i]]),mode:'slow'}));
+    await run({...buildJob(),tasks});
+  });
+}
+
+// ---------- start / pause / fix ----------
+$('goBtn').addEventListener('click',()=>{if(!bothOK())return;$('log').dataset.used='';run(buildJob())});
+$('stopBtn').addEventListener('click',()=>{stop=true;$('stopBtn').hidden=true;status('Pausing after this step…')});
+$('fixBtn').addEventListener('click',()=>{const l=rows.find(r=>r.kind==='liked');$('fixMins').textContent=l?estMin(l.count):'a few';$('fixWho').textContent=nameOf('dst');$('fixAsk').hidden=false});
+$('fixNo').addEventListener('click',()=>{$('fixAsk').hidden=true});
+$('fixYes').addEventListener('click',()=>{$('fixAsk').hidden=true;run(buildJob(true))});
+
+// ---------- start up ----------
+(async()=>{
+  showMode();
+  if(location.protocol==='file:')$('authNote').textContent='Open this page from its web address, not as a file — Spotify can\'t send you back to a file.';
+  await handleRedirect();
+  await Promise.all([loadMe('src'),loadMe('dst')]);
+  renderAccts();
+  if(accounts.src)await loadLibrary();
+  showResume();
+})();
 }
 </script>
 </body>
